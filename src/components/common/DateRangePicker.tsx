@@ -8,7 +8,8 @@ import {
   startOfMonth,
   endOfMonth,
   subMonths,
-  isValid
+  isValid,
+  isSameDay
 } from 'date-fns';
 import type { DateRange as DayPickerRange } from 'react-day-picker';
 import { Button } from '@/components/ui/button';
@@ -40,8 +41,14 @@ interface DateRangePickerProps {
 const DAY_START = '00:00';
 const DAY_END = '23:59';
 
+/** The whole of today, 00:00 – 23:59 local time. The default filter on list pages. */
+export function todayRange(): DateRangeValue {
+  const now = new Date();
+  return { from: startOfDay(now), to: endOfDay(now) };
+}
+
 const PRESETS: { label: string; range: () => DateRangeValue }[] = [
-  { label: 'Today', range: () => ({ from: startOfDay(new Date()), to: endOfDay(new Date()) }) },
+  { label: 'Today', range: todayRange },
   {
     label: 'Yesterday',
     range: () => {
@@ -98,9 +105,12 @@ function label(value: DateRangeValue): string {
   if (!value.from) return 'All time';
 
   // Times are only worth the width when they are not the whole-day default.
-  const pattern = isWholeDays(value) ? 'dd MMM yyyy' : 'dd MMM yyyy HH:mm';
+  const wholeDays = isWholeDays(value);
+  const pattern = wholeDays ? 'dd MMM yyyy' : 'dd MMM yyyy HH:mm';
 
   if (!value.to) return format(value.from, pattern);
+  // A single whole day reads as one date, not "02 Dec 2026 – 02 Dec 2026".
+  if (wholeDays && isSameDay(value.from, value.to)) return format(value.from, pattern);
   return `${format(value.from, pattern)} – ${format(value.to, pattern)}`;
 }
 

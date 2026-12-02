@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CreditCard, FileText, Inbox, Layers, Repeat } from 'lucide-react';
-import { DateRangePicker, type DateRangeValue } from '@/components/common/DateRangePicker';
+import {
+  DateRangePicker,
+  todayRange,
+  type DateRangeValue
+} from '@/components/common/DateRangePicker';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { StatCard } from '@/components/common/StatCard';
@@ -23,7 +27,7 @@ import { currencyOf, formatDateTime, formatMoney } from '@/lib/format';
 import type { DashboardStats, QuizSubmissionListItem } from '@/types';
 
 export function DashboardPage() {
-  const [range, setRange] = useState<DateRangeValue>({});
+  const [range, setRange] = useState<DateRangeValue>(todayRange);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recent, setRecent] = useState<QuizSubmissionListItem[]>([]);
   const [loading, setLoading] = useState(true);

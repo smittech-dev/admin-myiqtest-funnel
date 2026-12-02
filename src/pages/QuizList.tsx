@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Search, SearchX } from 'lucide-react';
-import { DateRangePicker, type DateRangeValue } from '@/components/common/DateRangePicker';
+import {
+  DateRangePicker,
+  todayRange,
+  type DateRangeValue
+} from '@/components/common/DateRangePicker';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Badge } from '@/components/ui/badge';
@@ -28,7 +32,10 @@ import { fetchQuizSubmissions, type QuizListParams } from '@/lib/api';
 import { currencyOf, formatDateTime, formatMoney } from '@/lib/format';
 import type { QuizSubmissionListItem } from '@/types';
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 100;
+/** Placeholder rows while a page loads — enough to fill a screen, not all 100. */
+const SKELETON_ROWS = 10;
+const COLUMN_COUNT = 10;
 
 type StatusFilter = NonNullable<QuizListParams['status']>;
 type LanguageFilter = NonNullable<QuizListParams['language']>;
@@ -38,7 +45,7 @@ export function QuizListPage() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [language, setLanguage] = useState<LanguageFilter>('all');
-  const [range, setRange] = useState<DateRangeValue>({});
+  const [range, setRange] = useState<DateRangeValue>(todayRange);
   const [page, setPage] = useState(1);
 
   const [items, setItems] = useState<QuizSubmissionListItem[]>([]);
@@ -111,7 +118,7 @@ export function QuizListPage() {
         <div className="relative min-w-[240px] flex-1">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
-            placeholder="Search by quiz ID, result link ID, or email…"
+            placeholder="Search by quiz ID, result link ID, email, or campaign…"
             className="pl-9"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -153,22 +160,23 @@ export function QuizListPage() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead>Submitted</TableHead>
                 <TableHead>Quiz ID</TableHead>
                 <TableHead>Customer</TableHead>
                 <TableHead>IQ</TableHead>
                 <TableHead>Lang</TableHead>
                 <TableHead>Source</TableHead>
+                <TableHead>Campaign Name</TableHead>
                 <TableHead>First Sale</TableHead>
                 <TableHead>Cross Sell</TableHead>
-                <TableHead>Submitted</TableHead>
                 <TableHead className="w-0" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {loading &&
-                Array.from({ length: PAGE_SIZE }).map((_, i) => (
+                Array.from({ length: SKELETON_ROWS }).map((_, i) => (
                   <TableRow key={i}>
-                    {Array.from({ length: 9 }).map((__, j) => (
+                    {Array.from({ length: COLUMN_COUNT }).map((__, j) => (
                       <TableCell key={j}>
                         <Skeleton className="h-4 w-full min-w-10" />
                       </TableCell>
@@ -179,6 +187,9 @@ export function QuizListPage() {
               {!loading &&
                 items.map((row) => (
                   <TableRow key={row.id}>
+                    <TableCell className="text-muted-foreground whitespace-nowrap">
+                      {formatDateTime(row.created_at)}
+                    </TableCell>
                     <TableCell className="font-medium">#{row.id}</TableCell>
                     <TableCell>
                       <div className="max-w-[220px]">
@@ -192,6 +203,14 @@ export function QuizListPage() {
                     <TableCell className="uppercase">{row.language}</TableCell>
                     <TableCell className="text-muted-foreground">
                       {row.landing_url_details?.utm_source ?? '—'}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      <p
+                        className="max-w-[200px] truncate"
+                        title={row.landing_url_details?.utm_campaign ?? undefined}
+                      >
+                        {row.landing_url_details?.utm_campaign || '—'}
+                      </p>
                     </TableCell>
                     <TableCell>
                       {row.has_first_sale ? (
@@ -211,9 +230,6 @@ export function QuizListPage() {
                         <span className="text-muted-foreground">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {formatDateTime(row.created_at)}
-                    </TableCell>
                     <TableCell>
                       <Button asChild variant="ghost" size="sm">
                         <Link to={'/quiz/' + row.id}>View</Link>
@@ -230,7 +246,7 @@ export function QuizListPage() {
             <EmptyState
               icon={SearchX}
               title="No submissions found"
-              description="Try a different quiz ID, a result link ID, an email, or widen the date range."
+              description="Try a different quiz ID, result link ID, email or campaign, or widen the date range."
             />
           )}
         </CardContent>
