@@ -39,12 +39,14 @@ const COLUMN_COUNT = 10;
 
 type StatusFilter = NonNullable<QuizListParams['status']>;
 type LanguageFilter = NonNullable<QuizListParams['language']>;
+type GenderFilter = NonNullable<QuizListParams['gender']>;
 
 export function QuizListPage() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [language, setLanguage] = useState<LanguageFilter>('all');
+  const [gender, setGender] = useState<GenderFilter>('all');
   const [range, setRange] = useState<DateRangeValue>(todayRange);
   const [page, setPage] = useState(1);
 
@@ -67,7 +69,7 @@ export function QuizListPage() {
   // Any filter change puts the user back on the first page.
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, status, language, range.from, range.to]);
+  }, [debouncedSearch, status, language, gender, range.from, range.to]);
 
   useEffect(() => {
     let active = true;
@@ -78,6 +80,7 @@ export function QuizListPage() {
       search: debouncedSearch,
       status,
       language,
+      gender,
       from: range.from,
       to: range.to,
       page,
@@ -103,7 +106,7 @@ export function QuizListPage() {
     return () => {
       active = false;
     };
-  }, [debouncedSearch, status, language, range.from, range.to, page, reloadKey]);
+  }, [debouncedSearch, status, language, gender, range.from, range.to, page, reloadKey]);
 
   const rangeLabel = useMemo(() => {
     if (total === 0) return 'No results';
@@ -146,6 +149,20 @@ export function QuizListPage() {
             <SelectItem value="all">All languages</SelectItem>
             <SelectItem value="ja">Japanese (JA)</SelectItem>
             <SelectItem value="en">English (EN)</SelectItem>
+          </SelectContent>
+        </Select>
+
+        {/* The gender picked on the /explore-iq landing page (which themes the
+            funnel), not the Personal Detail answer shown on the detail page. */}
+        <Select value={gender} onValueChange={(v) => setGender(v as GenderFilter)}>
+          <SelectTrigger className="w-[150px]">
+            <SelectValue placeholder="All genders" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All genders</SelectItem>
+            <SelectItem value="male">Male</SelectItem>
+            <SelectItem value="female">Female</SelectItem>
+            <SelectItem value="none">Not selected</SelectItem>
           </SelectContent>
         </Select>
 

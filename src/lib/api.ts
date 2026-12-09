@@ -35,6 +35,8 @@ export interface QuizListParams extends DateRangeParams {
   search?: string;
   status?: QuizStatusFilter;
   language?: 'all' | 'ja' | 'en';
+  /** Gender picked on the /explore-iq landing page; 'none' = no pick. */
+  gender?: 'all' | 'male' | 'female' | 'none';
   page?: number;
   pageSize?: number;
 }
@@ -101,7 +103,14 @@ export async function fetchDashboardStats(
 export async function fetchQuizSubmissions(
   params: QuizListParams = {}
 ): Promise<PaginatedResult<QuizSubmissionListItem>> {
-  const { search, status = 'all', language = 'all', page = 1, pageSize = 10 } = params;
+  const {
+    search,
+    status = 'all',
+    language = 'all',
+    gender = 'all',
+    page = 1,
+    pageSize = 10
+  } = params;
 
   return request<PaginatedResult<QuizSubmissionListItem>>('/admin/quiz-submissions', {
     query: {
@@ -109,6 +118,7 @@ export async function fetchQuizSubmissions(
       search: search?.trim() || undefined,
       status,
       language,
+      gender,
       page,
       page_size: pageSize
     }

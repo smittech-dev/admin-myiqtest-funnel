@@ -212,6 +212,9 @@ export function QuizDetailPage() {
               <Field label="Duration">{formatDuration(quiz.duration_seconds)}</Field>
               <Field label="Age">{quiz.age}</Field>
               <Field label="Gender">{quiz.gender ? titleCase(quiz.gender) : '—'}</Field>
+              <Field label="Selected Gender">
+                {quiz.selected_gender ? titleCase(quiz.selected_gender) : 'Not selected'}
+              </Field>
             </div>
 
             <Separator />

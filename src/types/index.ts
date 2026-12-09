@@ -101,6 +101,8 @@ export interface QuizSubmissionListItem {
   last_name: string | null;
   age: string | null;
   gender: string | null;
+  /** Gender picked on the /explore-iq landing page; null when none was picked. */
+  selected_gender: 'male' | 'female' | null;
   iq_score: number | null;
   duration_seconds: number | null;
   language: Language;
@@ -127,6 +129,8 @@ export interface QuizSubmission {
   last_name: string | null;
   age: string | null;
   gender: string | null;
+  /** Gender picked on the /explore-iq landing page; null when none was picked. */
+  selected_gender: 'male' | 'female' | null;
   iq_score: number | null;
   category_scores: Record<string, number> | null;
   duration_seconds: number | null;
